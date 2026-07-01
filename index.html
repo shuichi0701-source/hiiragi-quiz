@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ヒイラギはかせ クイズ！</title>
+    <style>
+        :root {
+            --primary-color: #064E3B; /* 深い緑 */
+            --accent-color: #10B981;  /* 明るい緑 */
+            --bg-color: #ECFDF5;      /* ミント背景 */
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .quiz-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(6, 78, 59, 0.1);
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+        .progress {
+            font-size: 14px;
+            color: #64748B;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1E293B;
+            margin-bottom: 24px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            background-color: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-weight: bold;
+            color: #334155;
+            box-shadow: 0 2px 0 #E2E8F0;
+        }
+        .option-btn:hover {
+            background-color: #F1F5F9;
+            border-color: #CBD5E1;
+        }
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        .result-message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 12px;
+            display: none;
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            100% { transform: scale(1); }
+        }
+        .correct {
+            background-color: #D1FAE5;
+            color: #065F46;
+            border: 2px solid #34D399;
+        }
+        .incorrect {
+            background-color: #FEE2E2;
+            color: #991B1B;
+            border: 2px solid #F87171;
+        }
+        
+        /* 解説エリアのデザイン */
+        .explanation-container {
+            background-color: #F8FAFC;
+            border-radius: 16px;
+            border-left: 6px solid var(--accent-color);
+            margin-top: 15px;
+            padding: 20px;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .illustration-area {
+            width: 100%;
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            background-color: white;
+            border-radius: 12px;
+            border: 2px dashed #E2E8F0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .explanation-text {
+            font-size: 15px;
+            color: #334155;
+            text-align: left;
+            line-height: 1.7;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+            width: 100%;
+            box-shadow: 0 4px 0 #022C22;
+        }
+        .next-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        
+        /* 結果画面のデザイン */
+        .score-screen {
+            display: none;
+        }
+        .score-title {
+            font-size: 22px;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .score-num {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        .restart-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 0 #059669;
+        }
+        .restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* ふりがな用スタイル */
+        ruby {
+            ruby-position: over;
+        }
+        rt {
+            font-size: 10px;
+            color: #059669;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- クイズ画面 -->
+    <div id="quiz-screen">
+        <h1>🌿 ヒイラギはかせ クイズ</h1>
+        <div class="progress" id="progress">だい 1 もん / ぜんぶで 4 もん</div>
+        <div class="question" id="question">ここに問題文が入ります</div>
+        
+        <div class="options-container" id="options-container">
+            <!-- ボタンが自動生成されます -->
+        </div>
+        
+        <div class="result-message" id="result-message">せいかい！</div>
+        
+        <!-- イラストつき解説エリア -->
+        <div class="explanation-container" id="explanation-container">
+            <div class="illustration-area" id="illustration-area">
+                <!-- SVGイラストがJavaScriptでここに挿入されます -->
+            </div>
+            <p class="explanation-text" id="explanation-text">ここに解説が入ります。</p>
+        </div>
+        
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">つぎの問題へ 👉</button>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="score-screen" class="score-screen">
+        <h1>🎉 クイズおつかれさま！</h1>
+        <div class="score-title">きみの「ヒイラギはかせ度」は…</div>
+        <div class="score-num" id="final-score">0 / 4 問正解</div>
+        <p id="score-comment" style="color: #475569; margin-bottom: 25px; font-weight: bold; line-height: 1.6; white-space: pre-line;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">もういちど挑戦する 🔄</button>
+    </div>
+</div>
+
+<script>
+    // クイズのデータ（小学生向けの解説と手書き風SVGイラスト）
+    const quizData = [
+        {
+            question: "ヒイラギの葉っぱにはトゲトゲがありますが、大きくなって「おじいさん・おばあさん」の木になると、葉っぱはどうなるでしょう？",
+            options: [
+                "さらにトゲトゲがするどくなる",
+                "トゲがなくなって丸い葉っぱになる",
+                "葉っぱがぜんぶ落ちてしまう"
+            ],
+            correct: 1,
+            // 丸い葉っぱのSVGイラスト
+            svg: `
+            <svg viewBox="0 0 200 150" width="100%" height="100%">
+                <!-- 背景の優しい光 -->
+                <circle cx="100" cy="75" r="50" fill="#ECFDF5" />
+                <!-- 左側：わかい葉っぱ（トゲトゲ） -->
+                <g transform="translate(45, 75) scale(0.7)">
+                    <path d="M 0 -60 Q -25 -40 -20 -20 Q -45 -10 -20 10 Q -40 30 -10 40 Q -15 65 0 60 Q 15 65 0 60 Q 15 65 0 60 Q 15 65 10 40 Q 40 30 20 10 Q 45 -10 20 -20 Q 25 -40 0 -60 Z" fill="#059669" stroke="#047857" stroke-width="3"/>
+                    <line x1="0" y1="-60" x2="0" y2="60" stroke="#047857" stroke-width="3" />
+                    <text x="-30" y="85" font-family="sans-serif" font-size="16" font-weight="bold" fill="#047857">わかい葉</text>
+                </g>
+                <!-- 矢印 -->
+                <path d="M 90 75 L 110 75 M 105 70 L 111 75 L 105 80" stroke="#10B981" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- 右側：おじいさん葉っぱ（まるい） -->
+                <g transform="translate(150, 75) scale(0.7)">
+                    <path d="M 0 -60 C -35 -40 -35 40 0 60 C 35 40 35 -40 0 -60 Z" fill="#059669" stroke="#047857" stroke-width="3"/>
+                    <line x1="0" y1="-60" x2="0" y2="60" stroke="#047857" stroke-width="3" />
+                    <text x="-30" y="85" font-family="sans-serif" font-size="16" font-weight="bold" fill="#047857">おとなの葉</text>
+                </g>
+            </svg>`,
+            explanation: "せいかいは<strong>「トゲがなくなって丸い葉っぱになる」</strong>です！<br><br>ヒイラギは、背が高くなると「もう動物に食べられるしんぱいがないぞ！」と安心（あんしん）して、トゲトゲをやめて丸い葉っぱをつけるようになるんだよ。木もおとなになるとやさしく丸くなるなんて、おもしろいね！"
+        },
+        {
+            question: "今日の実験で、くすりを使って葉っぱの「ある部分」をとかしました。とかしたのはどこでしょう？",
+            options: [
+                "かたい葉脈（骨組み）の部分",
+                "まわりのトゲトゲの部分",
+                "やわらかい「葉肉（緑のお肉）」"
+            ],
+            correct: 2,
+            // 葉脈標本のSVGイラスト
+            svg: `
+            <svg viewBox="0 0 200 150" width="100%" height="100%">
+                <!-- 網目のきれいな葉脈標本 -->
+                <g transform="translate(100, 75) scale(0.9)">
+                    <!-- 半透明の葉っぱの輪郭 -->
+                    <path d="M 0 -60 Q -25 -40 -20 -20 Q -45 -10 -20 10 Q -40 30 -10 40 Q -15 65 0 60 Q 15 65 10 40 Q 40 30 20 10 Q 45 -10 20 -20 Q 25 -40 0 -60 Z" fill="#F0FDF4" stroke="#34D399" stroke-width="3" stroke-dasharray="4,4"/>
+                    <!-- 主脈（メインの太い骨組み） -->
+                    <line x1="0" y1="-55" x2="0" y2="55" stroke="#059669" stroke-width="4" stroke-linecap="round" />
+                    <!-- 側脈（横にひろがる骨組み） -->
+                    <path d="M 0 -35 Q -20 -30 -20 -20 M 0 -35 Q 20 -30 20 -20" stroke="#10B981" stroke-width="2.5" fill="none" />
+                    <path d="M 0 -15 Q -25 -10 -25 0 M 0 -15 Q 25 -10 25 0" stroke="#10B981" stroke-width="2.5" fill="none" />
+                    <path d="M 0 5 Q -25 10 -25 20 M 0 5 Q 25 10 25 20" stroke="#10B981" stroke-width="2.5" fill="none" />
+                    <path d="M 0 25 Q -15 35 -15 40 M 0 25 Q 15 35 15 40" stroke="#10B981" stroke-width="2.5" fill="none" />
+                    <!-- こまかい網目 -->
+                    <path d="M -10 -25 L -15 -28 M -15 -10 L -20 -8 M 10 -25 L 15 -28 M 15 -10 L 20 -8" stroke="#34D399" stroke-width="1.5" />
+                </g>
+                <text x="100" y="140" font-family="sans-serif" font-size="14" font-weight="bold" fill="#047857" text-anchor="middle">すきとおった葉脈標本</text>
+            </svg>`,
+            explanation: "せいかいは<strong>「やわらかい『葉肉（緑のお肉）』」</strong>です！<br><br>はっぱには、かたい骨組み（ほねぐみ）の「<ruby>葉脈<rt>ようみゃく</rt></ruby>」と、そのまわりにある緑色のやわらかい「<ruby>葉肉<rt>ようにく</rt></ruby>」があります。今日の実験で使ったくすりは、やわらかい緑のお肉だけをきれいにとろとろにして、かたい骨組みだけをのこしてくれるんだよ！"
+        },
+        {
+            question: "クリスマスのケーキにのっている「ヒイラギ」と、日本の「ヒイラギ」はちがう植物です。日本のヒイラギは何色の実（み）をつけるでしょう？",
+            options: [
+                "黒っぽいむらさき色",
+                "真っ白な色",
+                "きいろ"
+            ],
+            correct: 0,
+            // 黒い実をつけた日本のヒイラギのSVGイラスト
+            svg: `
+            <svg viewBox="0 0 200 150" width="100%" height="100%">
+                <!-- 枝 -->
+                <path d="M 50 110 Q 100 85 150 70" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round" />
+                <!-- 日本のヒイラギの葉 -->
+                <g transform="translate(90, 80) rotate(-15) scale(0.6)">
+                    <path d="M 0 -60 Q -25 -40 -20 -20 Q -45 -10 -20 10 Q -40 30 -10 40 Q -15 65 0 60 Q 15 65 10 40 Q 40 30 20 10 Q 45 -10 20 -20 Q 25 -40 0 -60 Z" fill="#065F46" stroke="#043E2E" stroke-width="3"/>
+                    <line x1="0" y1="-60" x2="0" y2="60" stroke="#043E2E" stroke-width="3" />
+                </g>
+                <!-- 黒っぽいむらさき色の実 -->
+                <circle cx="120" cy="85" r="14" fill="#1E1B4B" stroke="#312E81" stroke-width="2" />
+                <circle cx="123" cy="81" r="4" fill="#FFFFFF" opacity="0.6" /> <!-- 光沢 -->
+                
+                <circle cx="140" cy="95" r="14" fill="#1E1B4B" stroke="#312E81" stroke-width="2" />
+                <circle cx="143" cy="91" r="4" fill="#FFFFFF" opacity="0.6" /> <!-- 光沢 -->
+                
+                <text x="100" y="25" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1E1B4B" text-anchor="middle">日本のヒイラギは「黒むらさき色」</text>
+            </svg>`,
+            explanation: "せいかいは<strong>「黒っぽいむらさき色」</strong>です！<br><br>クリスマスの飾りに使う「西洋ヒイラギ」は冬に「赤い実」をつけますが、日本の「ヒイラギ」は、初夏（５月〜６月ごろ）に「黒い実」をつけます。トゲトゲの形はそっくりだけど、実はぜんぜんちがう植物の仲間なんだよ！"
+        },
+        {
+            question: "ヒイラギの名前のゆらいになった、むかしの言葉「ひいらぐ」とは、どんな意味でしょう？",
+            options: [
+                "緑色にかがやく",
+                "トゲがささってヒリヒリ痛い",
+                "風にゆれて音がする"
+            ],
+            correct: 1,
+            // 節分の柊鰯（ひいらぎいわし）のSVGイラスト
+            svg: `
+            <svg viewBox="0 0 200 150" width="100%" height="100%">
+                <!-- 節分のひいらぎいわし -->
+                <!-- イワシを刺す竹の棒 -->
+                <line x1="30" y1="75" x2="170" y2="75" stroke="#D97706" stroke-width="4" stroke-linecap="round" />
+                <!-- イワシの頭 -->
+                <g transform="translate(65, 75)">
+                    <!-- 頭の形 -->
+                    <path d="M 0 -20 C 25 -20 35 0 35 10 C 35 20 15 20 0 20 Z" fill="#94A3B8" stroke="#475569" stroke-width="3" />
+                    <!-- エラ -->
+                    <path d="M 10 -15 Q 15 0 10 15" stroke="#475569" stroke-width="2" fill="none" />
+                    <!-- 目 -->
+                    <circle cx="23" cy="-3" r="4" fill="white" stroke="#475569" stroke-width="2" />
+                    <circle cx="23" cy="-3" r="1.5" fill="black" />
+                </g>
+                <!-- 刺さっているヒイラギの葉 -->
+                <g transform="translate(115, 75) rotate(30) scale(0.6)">
+                    <path d="M 0 -60 Q -25 -40 -20 -20 Q -45 -10 -20 10 Q -40 30 -10 40 Q -15 65 0 60 Q 15 65 10 40 Q 40 30 20 10 Q 45 -10 20 -20 Q 25 -40 0 -60 Z" fill="#059669" stroke="#047857" stroke-width="3"/>
+                    <line x1="0" y1="-60" x2="0" y2="60" stroke="#047857" stroke-width="3" />
+                </g>
+                <!-- 痛そうなトゲのキラキラマーク -->
+                <path d="M 140 35 L 145 45 L 155 40 L 148 50 L 155 58 L 145 55 L 140 65 L 135 55 L 125 58 L 132 50 L 125 40 L 135 45 Z" fill="#F59E0B" />
+                <text x="100" y="135" font-family="sans-serif" font-size="14" font-weight="bold" fill="#047857" text-anchor="middle">オニもにげる！「ひいらぎいわし」</text>
+            </svg>`,
+            explanation: "せいかいは<strong>「トゲがささってヒリヒリ痛い」</strong>です！<br><br>むかしの言葉で「ひいらぐ」は、「トゲがささってヒリヒリ痛（いた）む」という意味なんだ。トゲが痛くてオニもにげていくから、２月の節分（せつぶん）の日には、オニよけとしてイワシの頭をヒイラギに刺した「柊鰯（ひいらぎいわし）」を玄関（げんかん）に飾る習わしがあるよ！"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const quizScreen = document.getElementById('quiz-screen');
+    const scoreScreen = document.getElementById('score-screen');
+    const progressEl = document.getElementById('progress');
+    const questionEl = document.getElementById('question');
+    const optionsContainer = document.getElementById('options-container');
+    const resultMessage = document.getElementById('result-message');
+    
+    // 解説エリアの要素
+    const explanationContainer = document.getElementById('explanation-container');
+    const illustrationArea = document.getElementById('illustration-area');
+    const explanationText = document.getElementById('explanation-text');
+    
+    const nextBtn = document.getElementById('next-btn');
+    const finalScoreEl = document.getElementById('final-score');
+    const scoreCommentEl = document.getElementById('score-comment');
+
+    // クイズの開始・表示
+    function loadQuiz() {
+        resetState();
+        
+        const currentQuiz = quizData[currentQuestionIndex];
+        progressEl.innerText = `だい ${currentQuestionIndex + 1} もん / ぜんぶで ${quizData.length} もん`;
+        questionEl.innerText = currentQuiz.question;
+
+        currentQuiz.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.addEventListener('click', () => selectOption(index));
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    // 表示の初期化
+    function resetState() {
+        resultMessage.style.display = 'none';
+        resultMessage.className = 'result-message';
+        explanationContainer.style.display = 'none';
+        nextBtn.style.display = 'none';
+        optionsContainer.innerHTML = '';
+    }
+
+    // 選択肢を選んだときの処理
+    function selectOption(selectedIndex) {
+        const currentQuiz = quizData[currentQuestionIndex];
+        const buttons = optionsContainer.querySelectorAll('.option-btn');
+        
+        // すべてのボタンをクリック不可にする
+        buttons.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === currentQuiz.correct) {
+                btn.style.borderColor = 'var(--accent-color)';
+                btn.style.backgroundColor = '#E6F4EA';
+            }
+        });
+
+        // 正誤判定
+        if (selectedIndex === currentQuiz.correct) {
+            score++;
+            resultMessage.innerText = "⭕️ 大せいかい！";
+            resultMessage.classList.add('correct');
+        } else {
+            resultMessage.innerText = "❌ ザンネン！";
+            resultMessage.classList.add('incorrect');
+            buttons[selectedIndex].style.borderColor = '#EF4444';
+            buttons[selectedIndex].style.backgroundColor = '#FEE2E2';
+        }
+
+        resultMessage.style.display = 'block';
+        
+        // イラスト（SVG）と解説の挿入
+        illustrationArea.innerHTML = currentQuiz.svg;
+        explanationText.innerHTML = currentQuiz.explanation;
+        explanationContainer.style.display = 'block';
+        
+        nextBtn.style.display = 'block';
+    }
+
+    // 次の問題へ
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuiz();
+        } else {
+            showScore();
+        }
+    }
+
+    // 結果画面の表示
+    function showScore() {
+        quizScreen.style.display = 'none';
+        scoreScreen.style.display = 'block';
+        finalScoreEl.innerText = `${quizData.length} もんちゅう ${score} もん せいかい！`;
+        
+        // 点数に応じたコメント
+        if(score === quizData.length) {
+            scoreCommentEl.innerText = "完ぺき！✨\nきみはパーフェクトな\n【とっきゅう ヒイラギはかせ】だ！\nすばらしい！今日からみんなに自慢しちゃおう！";
+        } else if(score >= 2) {
+            scoreCommentEl.innerText = "お見ごと！🌟\n「ものしり ヒイラギはかせ」になれたね！\n今日の実験がもっとおもしろくなるぞ！";
+        } else {
+            scoreCommentEl.innerText = "よくがんばったね！👍\nこれで きみもヒイラギに とってもくわしくなれたよ！\nさあ、じっさいの葉っぱをよく観察してみよう！";
+        }
+    }
+
+    // 最初からやり直す
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizScreen.style.display = 'block';
+        scoreScreen.style.display = 'none';
+        loadQuiz();
+    }
+
+    // 初回起動
+    loadQuiz();
+</script>
+
+</body>
+</html>
